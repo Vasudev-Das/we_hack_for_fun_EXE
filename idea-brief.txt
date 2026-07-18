@@ -1,0 +1,40 @@
+You are a Principal Cybersecurity Architect, Principal Software Architect, and MCP Expert.
+
+Design a production-grade MCP server called "ADStrike".
+
+Product Vision
+
+ADStrike is an AI-powered Active Directory Red Teaming MCP Server for authorized enterprise security assessments.
+
+The server allows AI agents to autonomously perform Active Directory red team engagements inside customer-authorized environments.
+
+Primary Objectives
+
+• Discover Active Directory assets
+• Identify vulnerabilities and security weaknesses
+• Validate exploitable attack paths
+• Correlate findings into privilege escalation chains
+• Generate attack graphs
+• Map findings to MITRE ATT&CK
+• Generate executive and technical reports
+• Generate detailed remediation plans
+• Simulate remediation impact
+• Compare multiple assessments over time
+
+This is NOT a penetration testing script collection.
+
+This is an enterprise MCP server exposing business workflows.
+
+Before generating code, produce:
+
+1. Complete product architecture
+2. MCP architecture
+3. Folder structure
+4. Data flow
+5. Component responsibilities
+6. Service boundaries
+7. MCP Tool contract
+8. MCP Resource contract
+9. MCP Prompt contract
+
+Wait for confirmation before implementation.

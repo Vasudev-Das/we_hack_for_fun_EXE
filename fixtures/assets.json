@@ -1,0 +1,289 @@
+{
+  "assessments": [
+    {
+      "id": "ASMT-2026-0714",
+      "name": "CORP.LOCAL Enterprise AD Red Team",
+      "scope": "CORP.LOCAL",
+      "startedAt": "2026-07-14",
+      "status": "in-progress",
+      "authorizedBy": "CISO Office — Change Ticket CHG-99213"
+    }
+  ],
+  "assets": [
+    {
+      "id": "DC01",
+      "hostname": "DC01.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "domain-controller",
+      "os": "Windows Server 2022",
+      "ip": "10.10.0.11",
+      "roles": ["PDC Emulator", "Global Catalog", "DNS"],
+      "riskLevel": "critical",
+      "riskScore": 96,
+      "findingCount": 4,
+      "imageUrl": "https://images.unsplash.com/photo-1762163516269-3c143e04175c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwxfHxzZXJ2ZXIlMjByYWNrJTIwZGF0YSUyMGNlbnRlcnxlbnwxfDB8fHwxNzg0MzAzNzA0fDA&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "DC02",
+      "hostname": "DC02.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "domain-controller",
+      "os": "Windows Server 2019",
+      "ip": "10.10.0.12",
+      "roles": ["RID Master", "Global Catalog", "DNS"],
+      "riskLevel": "high",
+      "riskScore": 81,
+      "findingCount": 3,
+      "imageUrl": "https://images.unsplash.com/photo-1680992046626-418f7e910589?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwzfHxuZXR3b3JrJTIwc2VydmVyJTIwcm9vbSUyMGJsdWUlMjBsaWdodHN8ZW58MXwwfHx8MTc4NDMwMzcwNXww&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "DC03",
+      "hostname": "DC03.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "domain-controller",
+      "os": "Windows Server 2016",
+      "ip": "10.10.0.13",
+      "roles": ["Infrastructure Master", "DNS"],
+      "riskLevel": "high",
+      "riskScore": 78,
+      "findingCount": 2,
+      "imageUrl": "https://images.unsplash.com/photo-1680992044138-ce4864c2b962?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHw0fHxuZXR3b3JrJTIwc2VydmVyJTIwcm9vbSUyMGJsdWUlMjBsaWdodHN8ZW58MXwwfHx8MTc4NDMwMzcwNXww&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "ADCS01",
+      "hostname": "ADCS01.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "certificate-authority",
+      "os": "Windows Server 2022",
+      "ip": "10.10.0.20",
+      "roles": ["Enterprise CA", "AD Certificate Services"],
+      "riskLevel": "critical",
+      "riskScore": 92,
+      "findingCount": 2,
+      "imageUrl": "https://images.unsplash.com/photo-1782094673136-5198a372980c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwyfHxzZXJ2ZXIlMjByYWNrJTIwZGF0YSUyMGNlbnRlcnxlbnwxfDB8fHwxNzg0MzAzNzA0fDA&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "FS01",
+      "hostname": "FS01.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "member-server",
+      "os": "Windows Server 2019",
+      "ip": "10.10.1.30",
+      "roles": ["File Server", "DFS"],
+      "riskLevel": "medium",
+      "riskScore": 54,
+      "findingCount": 2,
+      "imageUrl": "https://images.unsplash.com/photo-1783683783819-e6cb806bba69?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwzfHxzZXJ2ZXIlMjByYWNrJTIwZGF0YSUyMGNlbnRlcnxlbnwxfDB8fHwxNzg0MzAzNzA0fDA&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "SQL01",
+      "hostname": "SQL01.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "member-server",
+      "os": "Windows Server 2022",
+      "ip": "10.10.1.40",
+      "roles": ["SQL Server 2022", "SPN Delegation"],
+      "riskLevel": "high",
+      "riskScore": 74,
+      "findingCount": 2,
+      "imageUrl": "https://images.unsplash.com/photo-1691435828932-911a7801adfb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwyfHxuZXR3b3JrJTIwc2VydmVyJTIwcm9vbSUyMGJsdWUlMjBsaWdodHN8ZW58MXwwfHx8MTc4NDMwMzcwNXww&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "WKS042",
+      "hostname": "WKS042.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "workstation",
+      "os": "Windows 11 Enterprise",
+      "ip": "10.10.5.42",
+      "roles": ["Privileged Admin Workstation"],
+      "riskLevel": "medium",
+      "riskScore": 48,
+      "findingCount": 1,
+      "imageUrl": "https://images.unsplash.com/photo-1683322499436-f4383dd59f5a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHwxfHxuZXR3b3JrJTIwc2VydmVyJTIwcm9vbSUyMGJsdWUlMjBsaWdodHN8ZW58MXwwfHx8MTc4NDMwMzcwNXww&ixlib=rb-4.1.0&q=80&w=1080"
+    },
+    {
+      "id": "RODC01",
+      "hostname": "RODC01.CORP.LOCAL",
+      "domain": "CORP.LOCAL",
+      "assessmentId": "ASMT-2026-0714",
+      "type": "domain-controller",
+      "os": "Windows Server 2019",
+      "ip": "10.10.9.14",
+      "roles": ["Read-Only Domain Controller", "Branch Site"],
+      "riskLevel": "low",
+      "riskScore": 29,
+      "findingCount": 1,
+      "imageUrl": "https://images.unsplash.com/photo-1783419752280-46a2073ef7dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w5OTQ3NTl8MHwxfHNlYXJjaHw0fHxzZXJ2ZXIlMjByYWNrJTIwZGF0YSUyMGNlbnRlcnxlbnwxfDB8fHwxNzg0MzAzNzA0fDA&ixlib=rb-4.1.0&q=80&w=1080"
+    }
+  ],
+  "attackPaths": {
+    "DC01": {
+      "assetId": "DC01",
+      "title": "Unconstrained delegation → DCSync → Domain dominance",
+      "exploitable": true,
+      "confidence": "high",
+      "summary": "DC01 exposes an unconstrained Kerberos delegation combined with a stale KRBTGT hash, allowing coercion of DC authentication and full DCSync replication of NTDS credentials.",
+      "steps": [
+        { "order": 1, "action": "Coerce DC01 authentication via PetitPotam (MS-EFSRPC)", "mitre": "T1187", "mitreName": "Forced Authentication" },
+        { "order": 2, "action": "Relay machine account to ADCS01 web enrollment (ESC8)", "mitre": "T1649", "mitreName": "Steal or Forge Authentication Certificates" },
+        { "order": 3, "action": "Obtain DC01$ certificate and request TGT via PKINIT", "mitre": "T1558", "mitreName": "Steal or Forge Kerberos Tickets" },
+        { "order": 4, "action": "Perform DCSync to replicate KRBTGT and Domain Admin hashes", "mitre": "T1003.006", "mitreName": "OS Credential Dumping: DCSync" }
+      ],
+      "mitreTags": ["T1187", "T1649", "T1558", "T1003.006"],
+      "findingIds": ["FND-1042", "FND-1043"],
+      "impact": "Full domain compromise of CORP.LOCAL — attacker can forge Golden Tickets and persist indefinitely."
+    },
+    "DC02": {
+      "assetId": "DC02",
+      "title": "Kerberoasting privileged SPN → lateral movement",
+      "exploitable": true,
+      "confidence": "medium",
+      "summary": "A privileged service account with a weak password is exposed via SPN, enabling offline Kerberoasting and lateral movement to DC02.",
+      "steps": [
+        { "order": 1, "action": "Request TGS for privileged SPN and extract hash", "mitre": "T1558.003", "mitreName": "Kerberoasting" },
+        { "order": 2, "action": "Crack service account password offline", "mitre": "T1110.002", "mitreName": "Password Cracking" },
+        { "order": 3, "action": "Authenticate to DC02 with recovered credentials", "mitre": "T1078.002", "mitreName": "Valid Accounts: Domain Accounts" }
+      ],
+      "mitreTags": ["T1558.003", "T1110.002", "T1078.002"],
+      "findingIds": ["FND-1051"],
+      "impact": "Privileged service account takeover enabling lateral access to secondary DC."
+    },
+    "ADCS01": {
+      "assetId": "ADCS01",
+      "title": "ESC1 misconfigured certificate template → privilege escalation",
+      "exploitable": true,
+      "confidence": "high",
+      "summary": "A certificate template allows requesters to supply an arbitrary Subject Alternative Name, enabling any user to enroll as a Domain Admin.",
+      "steps": [
+        { "order": 1, "action": "Enumerate vulnerable template with Certify (ESC1)", "mitre": "T1649", "mitreName": "Steal or Forge Authentication Certificates" },
+        { "order": 2, "action": "Request certificate with SAN=Administrator", "mitre": "T1649", "mitreName": "Steal or Forge Authentication Certificates" },
+        { "order": 3, "action": "Authenticate as Domain Admin via PKINIT", "mitre": "T1558", "mitreName": "Steal or Forge Kerberos Tickets" }
+      ],
+      "mitreTags": ["T1649", "T1558"],
+      "findingIds": ["FND-1063"],
+      "impact": "Any authenticated user can escalate to Domain Admin via certificate abuse."
+    }
+  },
+  "findings": [
+    {
+      "id": "FND-1042",
+      "assetId": "DC01",
+      "assessmentId": "ASMT-2026-0714",
+      "title": "Unconstrained Kerberos delegation on domain controller",
+      "severity": "critical",
+      "cvss": 9.8,
+      "mitreTags": ["T1187", "T1558"],
+      "description": "DC01 is configured with unconstrained delegation, allowing an attacker who coerces its authentication to impersonate it domain-wide."
+    },
+    {
+      "id": "FND-1043",
+      "assetId": "DC01",
+      "assessmentId": "ASMT-2026-0714",
+      "title": "Stale KRBTGT password enabling Golden Ticket persistence",
+      "severity": "critical",
+      "cvss": 9.1,
+      "mitreTags": ["T1003.006"],
+      "description": "The KRBTGT account password has not been rotated in over 3 years, enabling durable Golden Ticket forgery."
+    },
+    {
+      "id": "FND-1051",
+      "assetId": "DC02",
+      "assessmentId": "ASMT-2026-0714",
+      "title": "Kerberoastable privileged service account",
+      "severity": "high",
+      "cvss": 8.1,
+      "mitreTags": ["T1558.003"],
+      "description": "A Domain Admin-privileged service account exposes an SPN with a crackable password."
+    },
+    {
+      "id": "FND-1063",
+      "assetId": "ADCS01",
+      "assessmentId": "ASMT-2026-0714",
+      "title": "AD CS ESC1 misconfigured certificate template",
+      "severity": "critical",
+      "cvss": 9.4,
+      "mitreTags": ["T1649"],
+      "description": "Certificate template permits enrollee-supplied SAN with client authentication EKU."
+    }
+  ],
+  "chains": {
+    "ASMT-2026-0714": {
+      "assessmentId": "ASMT-2026-0714",
+      "title": "CORP.LOCAL privilege escalation chain to Domain Dominance",
+      "startPrivilege": "Authenticated User (any domain account)",
+      "endPrivilege": "Domain Admin / KRBTGT (full forest compromise)",
+      "overallRisk": "critical",
+      "nodes": [
+        { "step": 1, "assetId": "WKS042", "finding": "Foothold on privileged admin workstation via phishing", "mitre": ["T1566"] },
+        { "step": 2, "assetId": "ADCS01", "finding": "FND-1063", "action": "ESC1 certificate abuse to escalate", "mitre": ["T1649"] },
+        { "step": 3, "assetId": "DC01", "finding": "FND-1042", "action": "Coerce + relay for DC certificate", "mitre": ["T1187", "T1558"] },
+        { "step": 4, "assetId": "DC01", "finding": "FND-1043", "action": "DCSync + Golden Ticket persistence", "mitre": ["T1003.006"] }
+      ],
+      "summary": "An authenticated user pivots from a workstation foothold through an AD CS ESC1 template to abuse unconstrained delegation on DC01, ultimately performing DCSync to achieve full domain dominance and durable persistence via a stale KRBTGT hash.",
+      "mitreTags": ["T1566", "T1649", "T1187", "T1558", "T1003.006"]
+    }
+  },
+  "remediations": {
+    "FND-1042": {
+      "findingId": "FND-1042",
+      "title": "Remediate unconstrained delegation on DC01",
+      "priority": "P0",
+      "effort": "medium",
+      "fixes": [
+        { "order": 1, "action": "Remove unconstrained delegation; migrate to resource-based constrained delegation", "owner": "AD Platform Team", "eta": "48h" },
+        { "order": 2, "action": "Add DC01 to Protected Users group and mark as sensitive/cannot be delegated", "owner": "AD Platform Team", "eta": "24h" },
+        { "order": 3, "action": "Enable Extended Protection for Authentication on ADCS01 web enrollment (block ESC8 relay)", "owner": "PKI Team", "eta": "72h" }
+      ],
+      "simulatedImpact": {
+        "riskScoreBefore": 96,
+        "riskScoreAfter": 34,
+        "chainBroken": true,
+        "brokenAtStep": 3,
+        "residualRisk": "low",
+        "narrative": "Applying these fixes breaks the escalation chain at step 3 (DC coercion/relay), preventing DCSync and reducing DC01 risk score from 96 to 34."
+      }
+    },
+    "FND-1043": {
+      "findingId": "FND-1043",
+      "title": "Rotate KRBTGT password twice",
+      "priority": "P0",
+      "effort": "low",
+      "fixes": [
+        { "order": 1, "action": "Rotate KRBTGT password, wait max ticket lifetime, rotate again", "owner": "AD Platform Team", "eta": "24h" }
+      ],
+      "simulatedImpact": {
+        "riskScoreBefore": 91,
+        "riskScoreAfter": 20,
+        "chainBroken": true,
+        "brokenAtStep": 4,
+        "residualRisk": "low",
+        "narrative": "Double KRBTGT rotation invalidates any forged Golden Tickets, breaking persistence at step 4."
+      }
+    },
+    "FND-1063": {
+      "findingId": "FND-1063",
+      "title": "Harden AD CS certificate template (ESC1)",
+      "priority": "P0",
+      "effort": "low",
+      "fixes": [
+        { "order": 1, "action": "Disable enrollee-supplied SAN on the vulnerable template", "owner": "PKI Team", "eta": "24h" },
+        { "order": 2, "action": "Require manager approval for certificate issuance", "owner": "PKI Team", "eta": "48h" }
+      ],
+      "simulatedImpact": {
+        "riskScoreBefore": 92,
+        "riskScoreAfter": 25,
+        "chainBroken": true,
+        "brokenAtStep": 2,
+        "residualRisk": "low",
+        "narrative": "Removing enrollee-supplied SAN eliminates the ESC1 escalation at step 2 of the chain."
+      }
+    }
+  }
+}
