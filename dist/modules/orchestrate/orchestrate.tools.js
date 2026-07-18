@@ -39,14 +39,16 @@ let OrchestrateTools = class OrchestrateTools {
         const scope = input.scope ?? assessment?.scope;
         // 1. Discover Active Directory assets (reuse discover-assets)
         const discovery = await this.assessTools.discoverAssets({ scope, type: input.type, assessmentId: input.assessmentId }, ctx);
-        // 2. Validate attack paths for discovered assets that have paths (reuse validate-path)
-        const candidateIds = this.dataService
-            .getAttackPathAssetIds()
-            .filter((id) => discovery.assets.some((a) => a.id === id));
+        // 2. Validate attack paths for assets discovered in this assessment only
+        // Uses real asset IDs from discovery — never hardcoded values
+        const discoveredAssetIds = discovery.assets.map((a) => a.id);
         const validatedPaths = [];
-        for (const assetId of candidateIds) {
-            const pathResult = await this.assessTools.validatePath({ assetId }, ctx);
-            validatedPaths.push(pathResult);
+        for (const assetId of discoveredAssetIds) {
+            const pathResult = await this.assessTools.validatePath({ assetId, assessmentId: input.assessmentId }, ctx);
+            // Only include assets that have an actual path result (exploitable or not)
+            if (pathResult && typeof pathResult.exploitable !== 'undefined') {
+                validatedPaths.push(pathResult);
+            }
         }
         const exploitablePaths = validatedPaths.filter((p) => p.exploitable === true);
         // 3. Correlate findings (reuse chain-findings)
@@ -225,7 +227,10 @@ let OrchestrateTools = class OrchestrateTools {
                 title: f.title,
                 severity: f.severity,
                 cvss: f.cvss,
-                assetId: f.assetId
+                assetId: f.assetId,
+                hostname: this.dataService.getAsset(f.assetId)?.hostname ?? f.assetId,
+                affectedObject: f.affectedObject,
+                mitreTechnique: f.mitreTechnique
             })),
             attackNarrative: chain.found
                 ? chain.summary
@@ -263,7 +268,11 @@ let OrchestrateTools = class OrchestrateTools {
                 severity: f.severity,
                 cvss: f.cvss,
                 mitreTags: f.mitreTags,
-                description: f.description
+                description: f.description,
+                affectedObject: f.affectedObject,
+                mitreTechnique: f.mitreTechnique,
+                remediation: f.remediation,
+                hostname: this.dataService.getAsset(f.assetId)?.hostname ?? f.assetId
             })),
             remediationPlans
         };

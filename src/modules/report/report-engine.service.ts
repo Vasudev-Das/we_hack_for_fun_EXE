@@ -126,6 +126,22 @@ export class ReportEngineService {
     const businessRiskLevel = this.deriveRiskLevel(businessRiskScore);
 
     // 8. Compose ReportExecutiveSummary
+    const extractCount = (desc: string | undefined, defaultVal: number) => {
+      if (!desc) return defaultVal;
+      const match = desc.match(/(\d+)\s+(user|group|computer)/i) || desc.match(/total of (\d+)/i) || desc.match(/Discovered (\d+)/i);
+      return match ? parseInt(match[1], 10) : defaultVal;
+    };
+
+    const userFinding = findings.find((f) => f.id === 'FND-LDAP-USERS' || f.title.includes('Users'));
+    const groupFinding = findings.find((f) => f.id === 'FND-LDAP-GROUPS' || f.title.includes('Groups'));
+    const compFinding = findings.find((f) => f.id === 'FND-LDAP-COMPUTERS' || f.title.includes('Computers'));
+
+    const usersCount = extractCount(userFinding?.description, assets.filter((a) => a.type === 'user').length);
+    const groupsCount = extractCount(groupFinding?.description, assets.filter((a) => a.type === 'group').length);
+    const dcsCount = assets.filter((a) => a.type === 'domain-controller').length;
+    const computersCount = extractCount(compFinding?.description, assets.filter((a) => ['computer', 'member-server', 'workstation', 'domain-controller'].includes(a.type)).length);
+    const totalAssets = usersCount > 0 ? (usersCount + groupsCount + computersCount) : assets.length;
+
     const executiveSummary: ReportExecutiveSummary = {
       title: assessment?.name ?? `Red Team Assessment Report for ${scope}`,
       assessmentId: request.assessmentId,
@@ -161,7 +177,20 @@ export class ReportEngineService {
       remediationOutlook:
         remediationResult.recommendations.length > 0
           ? 'Applying P0 remediations is projected to break the primary escalation chain and materially reduce domain-compromise risk.'
-          : 'Remediation catalog incomplete for this assessment — manual prioritization required.'
+          : 'Remediation catalog incomplete for this assessment — manual prioritization required.',
+
+      "Users": usersCount,
+      "Groups": groupsCount,
+      "Computers": computersCount,
+      "Domain Controllers": dcsCount,
+      "Total Assets": totalAssets,
+      "Critical Findings": findings.filter((f) => f.severity === 'critical').length,
+      "High Findings": findings.filter((f) => f.severity === 'high').length,
+      "Medium Findings": findings.filter((f) => f.severity === 'medium').length,
+      "Risk Score": businessRiskScore,
+      "Validated Attack Paths": validatedPaths.length,
+      "MITRE ATT&CK Summary": `${mitreMapResult.techniqueCount} techniques mapped across ${mitreMapResult.tacticCoverage.length} tactics.`,
+      "Top Recommendations": remediationResult.recommendations.slice(0, 5)
     };
 
     // 9. Compose Risk Summary

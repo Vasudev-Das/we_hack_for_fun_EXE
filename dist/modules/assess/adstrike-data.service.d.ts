@@ -34,5 +34,6 @@ export declare class AdStrikeDataService {
     getFindings(assessmentId?: string): import("./providers/assessment-provider.interface.js").Finding[];
     getFinding(findingId: string): import("./providers/assessment-provider.interface.js").Finding | undefined;
     getRemediationIdsForAssessment(assessmentId: string): string[];
+    setLdapData(newData: any): void;
 }
 //# sourceMappingURL=adstrike-data.service.d.ts.map

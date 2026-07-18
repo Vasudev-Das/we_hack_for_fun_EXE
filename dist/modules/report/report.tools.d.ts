@@ -34,8 +34,10 @@ export declare class ReportTools {
     }>;
     remediationPlan(input: {
         findingId: string;
+        assessmentId?: string;
     }, ctx: ExecutionContext): Promise<{
         findingId: string;
+        assessmentId: string;
         found: boolean;
         message: string;
         title?: undefined;
@@ -49,8 +51,34 @@ export declare class ReportTools {
         title: string;
         priority: string;
         effort: string;
+        fixes: {
+            order: number;
+            action: any;
+            owner: string;
+            eta: string;
+        }[];
+        simulatedImpact: null;
+        assessmentId?: undefined;
+        message?: undefined;
+    } | {
+        findingId: string;
+        found: boolean;
+        message: string;
+        assessmentId?: undefined;
+        title?: undefined;
+        priority?: undefined;
+        effort?: undefined;
+        fixes?: undefined;
+        simulatedImpact?: undefined;
+    } | {
+        findingId: string;
+        found: boolean;
+        title: string;
+        priority: string;
+        effort: string;
         fixes: import("../assess/adstrike-data.service.js").RemediationFix[];
         simulatedImpact: import("../assess/adstrike-data.service.js").SimulatedImpact;
+        assessmentId?: undefined;
         message?: undefined;
     }>;
     generateAssessmentReport(input: {

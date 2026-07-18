@@ -660,6 +660,106 @@ export const TECHNIQUE_CATALOGUE = [
         prevalence: 'very-high',
         url: 'https://attack.mitre.org/techniques/T1649/',
         adRelevant: true
+    },
+    {
+        id: 'T1087',
+        name: 'Account Discovery',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to get a list of local system or domain accounts to identify potential targets and pathways.',
+        detections: [
+            'Monitor for query filters searching user account objects.'
+        ],
+        mitigations: [
+            'M1026 — Privileged Account Management: Enforce least privilege for AD queries.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1087/',
+        adRelevant: true
+    },
+    {
+        id: 'T1087.002',
+        name: 'Account Discovery: Domain Account Discovery',
+        parentId: 'T1087',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to find domain user accounts to identify potential targets or understand domain layout.',
+        detections: [
+            'Monitor for LDAP queries with filters querying user objects, such as (objectClass=user).',
+            'Alert on rapid, sequential LDAP queries against the Domain Controller from non-standard systems.'
+        ],
+        mitigations: [
+            'M1026 — Privileged Account Management: Restrict access to query LDAP to authorized administrators.',
+            'M1018 — User Account Management: Enforce least privilege for AD queries.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1087/002/',
+        adRelevant: true
+    },
+    {
+        id: 'T1069',
+        name: 'Permission Groups Discovery',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to find permission groups and their memberships to identify privileged targets.',
+        detections: [
+            'Monitor for LDAP queries with filters querying group objects.'
+        ],
+        mitigations: [
+            'M1026 — Privileged Account Management: Restrict group membership visibility.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1069/',
+        adRelevant: true
+    },
+    {
+        id: 'T1069.002',
+        name: 'Permission Groups Discovery: Domain Groups',
+        parentId: 'T1069',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to find permission groups and their memberships in domain environments to identify privileged targets.',
+        detections: [
+            'Monitor for LDAP queries with filters querying group objects, such as (objectClass=group).',
+            'Alert on querying sensitive groups like Domain Admins.'
+        ],
+        mitigations: [
+            'M1026 — Privileged Account Management: Restrict group membership visibility if possible.',
+            'M1018 — User Account Management: Audit group enumeration.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1069/002/',
+        adRelevant: true
+    },
+    {
+        id: 'T1018',
+        name: 'Remote System Discovery',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to discover remote systems on the network, such as Domain Controllers, file servers, or database servers.',
+        detections: [
+            'Monitor for LDAP queries searching for computer objects.',
+            'Detect scanning of ports 135, 445, 389.'
+        ],
+        mitigations: [
+            'M1030 — Network Segmentation: Restrict access to Domain Controllers.',
+            'M1037 — Filter Network Traffic: Enforce host firewalls to block discovery.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1018/',
+        adRelevant: true
+    },
+    {
+        id: 'T1482',
+        name: 'Domain Trust Discovery',
+        tactic: 'Discovery',
+        description: 'Adversaries attempt to find domain trusts to understand path options for cross-domain lateral movement.',
+        detections: [
+            'Monitor for trust-query commands like nltest /domain_trusts or LDAP queries for trustedDomain objects.',
+            'Detect Adfind or BloodHound trust queries.'
+        ],
+        mitigations: [
+            'M1026 — Privileged Account Management: Enforce least privilege.',
+            'M1030 — Network Segmentation: Block cross-trust communication.'
+        ],
+        prevalence: 'high',
+        url: 'https://attack.mitre.org/techniques/T1482/',
+        adRelevant: true
     }
 ];
 //# sourceMappingURL=technique-catalogue.js.map

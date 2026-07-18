@@ -57,6 +57,19 @@ export interface ReportExecutiveSummary {
   attackNarrative: string;
   /** Overall prioritised remediation highlight */
   remediationOutlook: string;
+
+  "Users": number;
+  "Groups": number;
+  "Computers": number;
+  "Domain Controllers": number;
+  "Total Assets": number;
+  "Critical Findings": number;
+  "High Findings": number;
+  "Medium Findings": number;
+  "Risk Score": number;
+  "Validated Attack Paths": number;
+  "MITRE ATT&CK Summary": string;
+  "Top Recommendations": RemediationRecommendation[];
 }
 
 // =============================================================================

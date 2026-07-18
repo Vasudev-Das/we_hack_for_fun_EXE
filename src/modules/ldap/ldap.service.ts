@@ -1,6 +1,54 @@
 import { Injectable } from '@nitrostack/core';
 import { Client } from 'ldapts';
 
+function decodeSid(buffer: Buffer): string {
+  if (!buffer || buffer.length < 8) return '';
+  const revision = buffer.readUInt8(0);
+  const subAuthorityCount = buffer.readUInt8(1);
+  let identifierAuthority = 0;
+  for (let i = 0; i < 6; i++) {
+    identifierAuthority = (identifierAuthority * 256) + buffer.readUInt8(2 + i);
+  }
+  let sid = `S-${revision}-${identifierAuthority}`;
+  for (let i = 0; i < subAuthorityCount; i++) {
+    sid += `-${buffer.readUInt32LE(8 + (i * 4))}`;
+  }
+  return sid;
+}
+
+function decodeGuid(buffer: Buffer): string {
+  if (!buffer || buffer.length !== 16) return '';
+  return [
+    buffer.toString('hex', 0, 4),
+    buffer.toString('hex', 4, 6),
+    buffer.toString('hex', 6, 8),
+    buffer.toString('hex', 8, 10),
+    buffer.toString('hex', 10, 16)
+  ].join('-');
+}
+
+function formatSid(sid: any) {
+  if (Buffer.isBuffer(sid)) {
+    try {
+      return decodeSid(sid);
+    } catch {
+      return sid.toString('hex');
+    }
+  }
+  return sid;
+}
+
+function formatGuid(guid: any) {
+  if (Buffer.isBuffer(guid)) {
+    try {
+      return decodeGuid(guid);
+    } catch {
+      return guid.toString('hex');
+    }
+  }
+  return guid;
+}
+
 @Injectable()
 export class LdapService {
     private client: Client | null = null;
@@ -81,6 +129,9 @@ export class LdapService {
                     'distinguishedName',
                     'sAMAccountName',
                     'memberOf',
+                    'primaryGroupID',
+                    'objectSid',
+                    'objectGUID',
                     'userPrincipalName'
                 ]
             });
@@ -90,6 +141,9 @@ export class LdapService {
                 distinguishedName: entry.distinguishedName,
                 sAMAccountName: entry.sAMAccountName,
                 memberOf: entry.memberOf,
+                primaryGroupID: entry.primaryGroupID,
+                objectSid: formatSid(entry.objectSid),
+                objectGUID: formatGuid(entry.objectGUID),
                 userPrincipalName: entry.userPrincipalName
             }));
         } catch (error: any) {
@@ -109,13 +163,15 @@ export class LdapService {
             const response = await this.client!.search(config.baseDn, {
                 filter: '(objectClass=group)',
                 scope: 'sub',
-                attributes: ['cn', 'distinguishedName', 'member']
+                attributes: ['cn', 'distinguishedName', 'member', 'objectSid', 'objectGUID']
             });
 
             return response.searchEntries.map((entry) => ({
                 cn: entry.cn,
                 distinguishedName: entry.distinguishedName,
-                member: entry.member
+                member: entry.member,
+                objectSid: formatSid(entry.objectSid),
+                objectGUID: formatGuid(entry.objectGUID)
             }));
         } catch (error: any) {
             throw new Error(`LDAP group enumeration failed: ${error.message || error}`);
@@ -135,14 +191,16 @@ export class LdapService {
                 filter: '(|(cn=DC01)(cn=DC02)(cn=FS01)(cn=SQL01)(cn=MAIL01)(cn=WEB01))',
                 scope: 'sub',
                 sizeLimit: 1000,
-                attributes: ['cn', 'distinguishedName', 'operatingSystem', 'dNSHostName']
+                attributes: ['cn', 'distinguishedName', 'operatingSystem', 'dNSHostName', 'memberOf', 'objectSid']
             });
 
             return response.searchEntries.map((entry) => ({
                 cn: entry.cn,
                 distinguishedName: entry.distinguishedName,
                 operatingSystem: entry.operatingSystem,
-                dNSHostName: entry.dNSHostName
+                dNSHostName: entry.dNSHostName,
+                memberOf: entry.memberOf,
+                objectSid: formatSid(entry.objectSid)
             }));
         } catch (error: any) {
             throw new Error(`LDAP computer enumeration failed: ${error.message || error}`);

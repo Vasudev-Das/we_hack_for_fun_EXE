@@ -115,7 +115,7 @@ let GraphBuilderService = class GraphBuilderService {
         // -------------------------------------------------------------------------
         // Phase 1: Base graph from the existing engine
         // -------------------------------------------------------------------------
-        const baseGraph = this.attackGraphService.buildGraph({
+        const baseGraph = await this.attackGraphService.buildGraph({
             assessmentId: request.assessmentId,
             scope: request.scope,
             markCriticalAssets: request.markCritical !== false,

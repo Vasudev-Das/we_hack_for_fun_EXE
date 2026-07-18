@@ -52,7 +52,7 @@ export class AttackGraphResources {
 
     let graph = this.attackGraphService.getGraph();
     if (!graph.nodes?.length) {
-      graph = this.attackGraphService.buildGraph({
+      graph = await this.attackGraphService.buildGraph({
         assessmentId: DEFAULT_ASSESSMENT_ID,
         scope: DEFAULT_SCOPE,
         markCriticalAssets: true,
@@ -89,7 +89,10 @@ export class AttackGraphResources {
       edges,
       criticalAssetIds,
       criticalRelationshipIds,
-      paths
+      paths,
+      validatedPaths: graph.validatedPaths ?? [],
+      validatedPathCount: graph.validatedPathCount ?? 0,
+      exploitablePathCount: graph.exploitablePathCount ?? 0
     };
   }
 }

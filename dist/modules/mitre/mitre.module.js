@@ -23,12 +23,14 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 };
 import { Module } from '@nitrostack/core';
 import { MitreMapperService } from './mitre-mapper.service.js';
+import { AssessModule } from '../assess/assess.module.js';
 let MitreModule = class MitreModule {
 };
 MitreModule = __decorate([
     Module({
         name: 'mitre',
         description: 'MITRE ATT&CK mapper — enriches raw technique ids with descriptions, detection opportunities, and mitigation references from a data-driven catalogue',
+        imports: [AssessModule],
         providers: [MitreMapperService],
         exports: [MitreMapperService]
     })

@@ -19,10 +19,20 @@
  *   - This file should not need to change.
  */
 import type { IAssessmentProvider, AdAsset, AttackPath, Chain, Remediation, Assessment, Finding } from './assessment-provider.interface.js';
+/** Raw structure of fixtures/assets.json. Internal to this provider. */
+interface AdStrikeFixtureData {
+    assessments: Assessment[];
+    assets: AdAsset[];
+    attackPaths: Record<string, AttackPath>;
+    findings: Finding[];
+    chains: Record<string, Chain>;
+    remediations: Record<string, Remediation>;
+}
 export declare class MockAssessmentProvider implements IAssessmentProvider {
     readonly providerName = "mock-fixture";
-    private readonly data;
+    private data;
     constructor();
+    setLdapData(newData: AdStrikeFixtureData): void;
     getAssets(): AdAsset[];
     findAssetsByScope(scope?: string, type?: string, assessmentId?: string): AdAsset[];
     getAsset(assetId: string): AdAsset | undefined;
@@ -35,4 +45,5 @@ export declare class MockAssessmentProvider implements IAssessmentProvider {
     getFinding(findingId: string): Finding | undefined;
     getRemediationIdsForAssessment(assessmentId: string): string[];
 }
+export {};
 //# sourceMappingURL=mock.provider.d.ts.map

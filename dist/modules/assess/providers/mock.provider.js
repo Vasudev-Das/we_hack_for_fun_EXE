@@ -53,6 +53,9 @@ let MockAssessmentProvider = class MockAssessmentProvider {
         const raw = found ? fs.readFileSync(found, 'utf-8') : '{}';
         this.data = JSON.parse(raw);
     }
+    setLdapData(newData) {
+        this.data = newData;
+    }
     // ---------------------------------------------------------------------------
     // IAssessmentProvider implementation
     // ---------------------------------------------------------------------------

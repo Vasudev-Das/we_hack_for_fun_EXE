@@ -19,13 +19,16 @@
  */
 import type { MitreTechniqueEntry, MitreTactic, MitreMapInput, MitreMapResult } from './mitre-mapper.types.js';
 import type { AssessmentRunResult } from '../assess/assessment-engine.types.js';
+import { AdStrikeDataService } from '../assess/adstrike-data.service.js';
 export declare class MitreMapperService {
+    private readonly dataService;
     /**
      * Lazily built index: technique id → catalogue entry.
      * Includes both technique ids and sub-technique ids.
      * Built once on first mapTechniques() call.
      */
     private techniqueIndex;
+    constructor(dataService: AdStrikeDataService);
     /**
      * Map a list of raw ATT&CK technique ids to fully enriched technique records.
      *

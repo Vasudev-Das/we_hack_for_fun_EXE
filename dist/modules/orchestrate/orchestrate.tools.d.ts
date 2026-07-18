@@ -231,6 +231,9 @@ export declare class OrchestrateTools {
                 severity: string;
                 cvss: number;
                 assetId: string;
+                hostname: string;
+                affectedObject: any;
+                mitreTechnique: any;
             }[];
             attackNarrative: string | undefined;
             recommendedPriority: string;
@@ -314,6 +317,10 @@ export declare class OrchestrateTools {
                 cvss: number;
                 mitreTags: string[];
                 description: string;
+                affectedObject: any;
+                mitreTechnique: any;
+                remediation: any;
+                hostname: string;
             }[];
             remediationPlans: Record<string, unknown>[];
         };

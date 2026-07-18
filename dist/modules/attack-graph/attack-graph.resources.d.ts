@@ -25,6 +25,9 @@ export declare class AttackGraphResources {
         criticalAssetIds: string[];
         criticalRelationshipIds: string[];
         paths: import("./attack-graph.types.js").AttackGraphPath[];
+        validatedPaths: any[];
+        validatedPathCount: number;
+        exploitablePathCount: number;
     }>;
     /**
      * Structured JSON payload for resources/read.

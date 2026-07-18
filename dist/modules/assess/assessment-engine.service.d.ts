@@ -16,10 +16,12 @@
  *     so callers get deterministic results regardless of provider insertion order.
  */
 import { AdStrikeDataService } from './adstrike-data.service.js';
+import { LdapService } from '../ldap/ldap.service.js';
 import type { AssessmentRequest, AssessmentRunResult } from './assessment-engine.types.js';
 export declare class AssessmentEngineService {
     private readonly dataService;
-    constructor(dataService: AdStrikeDataService);
+    private readonly ldapService;
+    constructor(dataService: AdStrikeDataService, ldapService: LdapService);
     /**
      * Run a complete assessment against the given request scope.
      *

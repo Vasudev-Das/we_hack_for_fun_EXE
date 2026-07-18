@@ -147,6 +147,11 @@ export interface MappedTechnique {
   findingIds: string[];
   /** Asset ids where this technique was observed, if provided in input. */
   assetIds: string[];
+
+  // User-facing specific response properties
+  id?: string;
+  name?: string;
+  relatedFinding?: string;
 }
 
 // =============================================================================

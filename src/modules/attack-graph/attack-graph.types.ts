@@ -601,6 +601,9 @@ export interface AttackGraph {
   criticalRelationshipIds?: string[];
   /** Reserved for shortest / multi-path results in later steps */
   paths?: AttackGraphPath[];
+  validatedPaths?: any[];
+  validatedPathCount?: number;
+  exploitablePathCount?: number;
 }
 
 /** Placeholder path shape for later algorithm steps — no computation here. */

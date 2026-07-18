@@ -91,4 +91,8 @@ export class AdStrikeDataService {
   getRemediationIdsForAssessment(assessmentId: string) {
     return this.provider.getRemediationIdsForAssessment(assessmentId);
   }
+
+  setLdapData(newData: any) {
+    this.provider.setLdapData(newData);
+  }
 }

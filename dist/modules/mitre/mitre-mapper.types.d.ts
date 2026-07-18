@@ -114,6 +114,9 @@ export interface MappedTechnique {
     findingIds: string[];
     /** Asset ids where this technique was observed, if provided in input. */
     assetIds: string[];
+    id?: string;
+    name?: string;
+    relatedFinding?: string;
 }
 /**
  * MitreMapResult

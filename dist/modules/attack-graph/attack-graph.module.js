@@ -10,6 +10,7 @@ import { AttackGraphService } from './attack-graph.service.js';
 import { AttackGraphResources } from './attack-graph.resources.js';
 import { GraphNodeFactory } from './graph-node.factory.js';
 import { GraphBuilderService } from './graph-builder.service.js';
+import { LdapModule } from '../ldap/ldap.module.js';
 /**
  * Attack Graph Engine module.
  *
@@ -33,7 +34,7 @@ AttackGraphModule = __decorate([
     Module({
         name: 'attack-graph',
         description: 'Privilege-escalation attack graph engine (nodes, edges, paths) for authorized AD assessments',
-        imports: [AssessModule],
+        imports: [AssessModule, LdapModule],
         controllers: [AttackGraphResources],
         providers: [
             GraphNodeFactory,

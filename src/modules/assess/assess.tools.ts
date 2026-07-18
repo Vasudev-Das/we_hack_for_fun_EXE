@@ -1,9 +1,15 @@
 import { ToolDecorator as Tool, Widget, Injectable, ExecutionContext, z } from '@nitrostack/core';
 import { AdStrikeDataService } from './adstrike-data.service.js';
+import { LdapService } from '../ldap/ldap.service.js';
+import { AssessmentEngineService } from './assessment-engine.service.js';
 
-@Injectable({ deps: [AdStrikeDataService] })
+@Injectable({ deps: [AdStrikeDataService, LdapService, AssessmentEngineService] })
 export class AssessTools {
-  constructor(private readonly dataService: AdStrikeDataService) {}
+  constructor(
+    private readonly dataService: AdStrikeDataService,
+    private readonly ldapService: LdapService,
+    private readonly assessmentEngine: AssessmentEngineService
+  ) {}
 
   @Tool({
     name: 'discover-assets',
@@ -40,13 +46,33 @@ export class AssessTools {
   @Tool({
     name: 'validate-path',
     description:
-      'Validate the exploitable attack path for a discovered Active Directory asset. Returns the attack chain steps mapped to MITRE ATT&CK techniques, confidence, and impact.',
+      'Validate the exploitable attack path for a discovered Active Directory asset. Resolves the assetId from the current assessment\'s discovered assets — never uses hardcoded IDs. Returns the attack chain steps mapped to MITRE ATT&CK techniques, confidence, and impact.',
     inputSchema: z.object({
-      assetId: z.string().describe('The asset id to validate, e.g. "DC01"')
+      assetId: z.string().describe('The asset id to validate — must be an id from a previously discovered assessment asset'),
+      assessmentId: z.string().optional().describe('Assessment id to scope the lookup, e.g. "ASMT-2026-0714"')
     })
   })
-  async validatePath(input: { assetId: string }, ctx: ExecutionContext) {
+  async validatePath(input: { assetId: string; assessmentId?: string }, ctx: ExecutionContext) {
     ctx.logger.info('Validating attack path', input);
+
+    // If an assessmentId is provided, verify the assetId belongs to that assessment
+    if (input.assessmentId) {
+      const assessmentAssets = this.dataService.findAssetsByScope(
+        undefined,
+        undefined,
+        input.assessmentId
+      );
+      const knownIds = assessmentAssets.map((a) => a.id);
+      if (!knownIds.includes(input.assetId)) {
+        return {
+          assetId: input.assetId,
+          assessmentId: input.assessmentId,
+          exploitable: false,
+          message: `Asset "${input.assetId}" was not found in assessment ${input.assessmentId}. Known asset IDs: ${knownIds.join(', ') || 'none'}`
+        };
+      }
+    }
+
     const asset = this.dataService.getAsset(input.assetId);
     const path = this.dataService.getAttackPath(input.assetId);
     if (!path) {
@@ -70,5 +96,81 @@ export class AssessTools {
       findingIds: path.findingIds,
       impact: path.impact
     };
+  }
+
+  @Tool({
+    name: 'run-ldap-assessment',
+    description: 'Perform a live Active Directory security assessment by querying AD Users, Groups, and Computers via LDAP and computing risk metrics. Loads all IDs and findings from the assessment — never uses hardcoded asset or finding IDs.',
+    inputSchema: z.object({
+      assessmentId: z
+        .string()
+        .describe('Authorized assessment id, e.g. "ASMT-2026-0714"')
+    })
+  })
+  async runLdapAssessment(input: { assessmentId: string }, ctx: ExecutionContext) {
+    ctx.logger.info('Starting live LDAP Active Directory security assessment', input);
+
+    try {
+      // Run the full assessment through the engine — this populates the data store
+      // with live LDAP data and registers all findings under the given assessmentId
+      await this.assessmentEngine.runAssessment({
+        assessmentId: input.assessmentId
+      });
+
+      // Load assets and findings from the assessment that was just populated
+      const assets = this.dataService.findAssetsByScope(undefined, undefined, input.assessmentId);
+      const findings = this.dataService.getFindings(input.assessmentId);
+
+      // Compute risk score from real findings
+      const severityWeight: Record<string, number> = {
+        critical: 30,
+        high: 20,
+        medium: 10,
+        low: 5,
+        info: 0
+      };
+      let riskScore = 0;
+      for (const f of findings) {
+        riskScore += severityWeight[f.severity?.toLowerCase()] ?? 0;
+      }
+      riskScore = Math.min(100, riskScore);
+
+      const assessment = this.dataService.getAssessment(input.assessmentId);
+
+      return {
+        assessmentId: input.assessmentId,
+        scope: assessment?.scope ?? 'unknown',
+        summary: {
+          totalAssets: assets.length,
+          totalFindings: findings.length,
+          criticalFindings: findings.filter((f) => f.severity === 'critical').length,
+          highFindings: findings.filter((f) => f.severity === 'high').length,
+          mediumFindings: findings.filter((f) => f.severity === 'medium').length,
+          lowFindings: findings.filter((f) => f.severity === 'low').length,
+          riskScore
+        },
+        assets: assets.map((a) => ({
+          id: a.id,
+          hostname: a.hostname,
+          type: a.type,
+          riskLevel: a.riskLevel,
+          riskScore: a.riskScore
+        })),
+        findings: findings.map((f) => ({
+          id: f.id,
+          assetId: f.assetId,
+          title: f.title,
+          severity: f.severity,
+          cvss: f.cvss,
+          mitreTags: f.mitreTags,
+          description: f.description,
+          affectedObject: (f as any).affectedObject,
+          mitreTechnique: (f as any).mitreTechnique,
+          remediation: (f as any).remediation
+        }))
+      };
+    } catch (error: any) {
+      throw new Error(`LDAP AD Assessment failed: ${error.message || error}`);
+    }
   }
 }

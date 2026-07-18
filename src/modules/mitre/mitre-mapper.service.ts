@@ -29,6 +29,7 @@ import type {
   MappedTechnique
 } from './mitre-mapper.types.js';
 import type { AssessmentRunResult } from '../assess/assessment-engine.types.js';
+import { AdStrikeDataService } from '../assess/adstrike-data.service.js';
 
 // =============================================================================
 // Prevalence sort order (higher = more critical)
@@ -45,7 +46,7 @@ const PREVALENCE_RANK: Record<MitrePrevalence, number> = {
 // Service
 // =============================================================================
 
-@Injectable()
+@Injectable({ deps: [AdStrikeDataService] })
 export class MitreMapperService {
   /**
    * Lazily built index: technique id → catalogue entry.
@@ -53,6 +54,8 @@ export class MitreMapperService {
    * Built once on first mapTechniques() call.
    */
   private techniqueIndex: Map<string, MitreTechniqueEntry> | undefined;
+
+  constructor(private readonly dataService: AdStrikeDataService) {}
 
   // ===========================================================================
   // Public API
@@ -109,7 +112,12 @@ export class MitreMapperService {
         findingIds: input.findingIdsByTechnique?.[id] ??
           input.findingIdsByTechnique?.[rawId] ?? [],
         assetIds: input.assetIdsByTechnique?.[id] ??
-          input.assetIdsByTechnique?.[rawId] ?? []
+          input.assetIdsByTechnique?.[rawId] ?? [],
+        
+        // Populate standard user response attributes
+        id,
+        name: entry.name,
+        relatedFinding: (input.findingIdsByTechnique?.[id] ?? input.findingIdsByTechnique?.[rawId] ?? [])[0] ?? ''
       });
     }
 
@@ -152,47 +160,80 @@ export class MitreMapperService {
    * @returns MitreMapResult fully enriched from the assessment result.
    */
   fromAssessmentResult(result: AssessmentRunResult): MitreMapResult {
+    const findings = this.dataService.getFindings(result.assessmentId);
+
+    const mappingRules = [
+      {
+        check: (f: any) => f.id === 'FND-LDAP-DA' || String(f.title).toLowerCase().includes('domain administrator') || String(f.title).toLowerCase().includes('domain admin'),
+        techniqueId: 'T1078'
+      },
+      {
+        check: (f: any) => f.id === 'FND-LDAP-EA' || String(f.title).toLowerCase().includes('enterprise administrator') || String(f.title).toLowerCase().includes('enterprise admin'),
+        techniqueId: 'T1078'
+      },
+      {
+        check: (f: any) => f.id === 'FND-LDAP-USERS' || String(f.title).toLowerCase().includes('user') || String(f.title).toLowerCase().includes('account discovery'),
+        techniqueId: 'T1087.002'
+      },
+      {
+        check: (f: any) => f.id === 'FND-LDAP-GROUPS' || String(f.title).toLowerCase().includes('group'),
+        techniqueId: 'T1069.002'
+      },
+      {
+        check: (f: any) => f.id === 'FND-LDAP-COMPUTERS' || String(f.title).toLowerCase().includes('computer'),
+        techniqueId: 'T1018'
+      },
+      {
+        check: (f: any) => f.id === 'FND-LDAP-DC' || String(f.title).toLowerCase().includes('domain controller'),
+        techniqueId: 'T1482'
+      }
+    ];
+
+    const detectedTechniqueIds = new Set<string>();
     const findingIdsByTechnique: Record<string, string[]> = {};
     const assetIdsByTechnique: Record<string, string[]> = {};
 
-    // Collect technique ids from validated path entries
-    for (const path of result.validatedPaths) {
-      if (!path.exploitable) continue;
-      for (const tag of path.mitreTags ?? []) {
-        const t = tag.trim().toUpperCase();
-        if (!t) continue;
+    for (const f of findings) {
+      for (const rule of mappingRules) {
+        if (rule.check(f)) {
+          detectedTechniqueIds.add(rule.techniqueId);
+          
+          if (!findingIdsByTechnique[rule.techniqueId]) {
+            findingIdsByTechnique[rule.techniqueId] = [];
+          }
+          if (!findingIdsByTechnique[rule.techniqueId].includes(f.id)) {
+            findingIdsByTechnique[rule.techniqueId].push(f.id);
+          }
 
-        // Finding ids from this path
-        const fids = findingIdsByTechnique[t] ?? [];
-        for (const fid of path.findingIds ?? []) {
-          if (!fids.includes(fid)) fids.push(fid);
+          if (!assetIdsByTechnique[rule.techniqueId]) {
+            assetIdsByTechnique[rule.techniqueId] = [];
+          }
+          if (!assetIdsByTechnique[rule.techniqueId].includes(f.assetId)) {
+            assetIdsByTechnique[rule.techniqueId].push(f.assetId);
+          }
         }
-        findingIdsByTechnique[t] = fids;
-
-        // Asset id
-        const aids = assetIdsByTechnique[t] ?? [];
-        if (!aids.includes(path.assetId)) aids.push(path.assetId);
-        assetIdsByTechnique[t] = aids;
       }
     }
 
-    // Summary-level technique ids (includes techniques from findings even
-    // when they don't appear on validated paths)
-    const allTechniqueIds = [
-      ...result.summary.mitreTechniques,
-      ...result.validatedPaths.flatMap((p) => p.mitreTags ?? [])
-    ];
+    const uniqueIds = [...detectedTechniqueIds];
 
-    // De-duplicate preserving insertion order
-    const uniqueIds = [...new Set(allTechniqueIds.map((t) => t.trim().toUpperCase()))].filter(
-      Boolean
-    );
-
-    return this.mapTechniques({
+    const mapResult = this.mapTechniques({
       techniqueIds: uniqueIds,
       findingIdsByTechnique,
       assetIdsByTechnique
     });
+
+    // Populate extra response properties on technique elements
+    for (const tech of mapResult.techniques) {
+      const fids = tech.findingIds ?? [];
+      const relatedFindingTitle = findings.find(f => fids.includes(f.id))?.title ?? 'N/A';
+
+      tech.id = tech.techniqueId;
+      tech.name = tech.techniqueName;
+      tech.relatedFinding = relatedFindingTitle;
+    }
+
+    return mapResult;
   }
 
   /**

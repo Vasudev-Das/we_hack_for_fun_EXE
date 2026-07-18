@@ -70,6 +70,9 @@ let AdStrikeDataService = class AdStrikeDataService {
     getRemediationIdsForAssessment(assessmentId) {
         return this.provider.getRemediationIdsForAssessment(assessmentId);
     }
+    setLdapData(newData) {
+        this.provider.setLdapData(newData);
+    }
 };
 AdStrikeDataService = __decorate([
     Injectable({ deps: [MockAssessmentProvider] }),

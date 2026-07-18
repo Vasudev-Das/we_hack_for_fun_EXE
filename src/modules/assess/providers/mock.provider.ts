@@ -58,7 +58,7 @@ interface AdStrikeFixtureData {
 export class MockAssessmentProvider implements IAssessmentProvider {
   readonly providerName = 'mock-fixture';
 
-  private readonly data: AdStrikeFixtureData;
+  private data: AdStrikeFixtureData;
 
   constructor() {
     // Resolve the fixture file from three candidate paths to support both
@@ -73,6 +73,10 @@ export class MockAssessmentProvider implements IAssessmentProvider {
     const found = candidates.find((p) => fs.existsSync(p));
     const raw = found ? fs.readFileSync(found, 'utf-8') : '{}';
     this.data = JSON.parse(raw) as AdStrikeFixtureData;
+  }
+
+  setLdapData(newData: AdStrikeFixtureData): void {
+    this.data = newData;
   }
 
   // ---------------------------------------------------------------------------

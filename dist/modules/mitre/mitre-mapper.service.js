@@ -23,8 +23,12 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
     else for (var i = decorators.length - 1; i >= 0; i--) if (d = decorators[i]) r = (c < 3 ? d(r) : c > 3 ? d(target, key, r) : d(target, key)) || r;
     return c > 3 && r && Object.defineProperty(target, key, r), r;
 };
+var __metadata = (this && this.__metadata) || function (k, v) {
+    if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
+};
 import { Injectable } from '@nitrostack/core';
 import { TECHNIQUE_CATALOGUE } from './data/technique-catalogue.js';
+import { AdStrikeDataService } from '../assess/adstrike-data.service.js';
 // =============================================================================
 // Prevalence sort order (higher = more critical)
 // =============================================================================
@@ -38,12 +42,16 @@ const PREVALENCE_RANK = {
 // Service
 // =============================================================================
 let MitreMapperService = class MitreMapperService {
+    dataService;
     /**
      * Lazily built index: technique id → catalogue entry.
      * Includes both technique ids and sub-technique ids.
      * Built once on first mapTechniques() call.
      */
     techniqueIndex;
+    constructor(dataService) {
+        this.dataService = dataService;
+    }
     // ===========================================================================
     // Public API
     // ===========================================================================
@@ -93,7 +101,11 @@ let MitreMapperService = class MitreMapperService {
                 findingIds: input.findingIdsByTechnique?.[id] ??
                     input.findingIdsByTechnique?.[rawId] ?? [],
                 assetIds: input.assetIdsByTechnique?.[id] ??
-                    input.assetIdsByTechnique?.[rawId] ?? []
+                    input.assetIdsByTechnique?.[rawId] ?? [],
+                // Populate standard user response attributes
+                id,
+                name: entry.name,
+                relatedFinding: (input.findingIdsByTechnique?.[id] ?? input.findingIdsByTechnique?.[rawId] ?? [])[0] ?? ''
             });
         }
         // Sort: AD-relevant first, then prevalence desc, then id asc
@@ -135,43 +147,70 @@ let MitreMapperService = class MitreMapperService {
      * @returns MitreMapResult fully enriched from the assessment result.
      */
     fromAssessmentResult(result) {
+        const findings = this.dataService.getFindings(result.assessmentId);
+        const mappingRules = [
+            {
+                check: (f) => f.id === 'FND-LDAP-DA' || String(f.title).toLowerCase().includes('domain administrator') || String(f.title).toLowerCase().includes('domain admin'),
+                techniqueId: 'T1078'
+            },
+            {
+                check: (f) => f.id === 'FND-LDAP-EA' || String(f.title).toLowerCase().includes('enterprise administrator') || String(f.title).toLowerCase().includes('enterprise admin'),
+                techniqueId: 'T1078'
+            },
+            {
+                check: (f) => f.id === 'FND-LDAP-USERS' || String(f.title).toLowerCase().includes('user') || String(f.title).toLowerCase().includes('account discovery'),
+                techniqueId: 'T1087.002'
+            },
+            {
+                check: (f) => f.id === 'FND-LDAP-GROUPS' || String(f.title).toLowerCase().includes('group'),
+                techniqueId: 'T1069.002'
+            },
+            {
+                check: (f) => f.id === 'FND-LDAP-COMPUTERS' || String(f.title).toLowerCase().includes('computer'),
+                techniqueId: 'T1018'
+            },
+            {
+                check: (f) => f.id === 'FND-LDAP-DC' || String(f.title).toLowerCase().includes('domain controller'),
+                techniqueId: 'T1482'
+            }
+        ];
+        const detectedTechniqueIds = new Set();
         const findingIdsByTechnique = {};
         const assetIdsByTechnique = {};
-        // Collect technique ids from validated path entries
-        for (const path of result.validatedPaths) {
-            if (!path.exploitable)
-                continue;
-            for (const tag of path.mitreTags ?? []) {
-                const t = tag.trim().toUpperCase();
-                if (!t)
-                    continue;
-                // Finding ids from this path
-                const fids = findingIdsByTechnique[t] ?? [];
-                for (const fid of path.findingIds ?? []) {
-                    if (!fids.includes(fid))
-                        fids.push(fid);
+        for (const f of findings) {
+            for (const rule of mappingRules) {
+                if (rule.check(f)) {
+                    detectedTechniqueIds.add(rule.techniqueId);
+                    if (!findingIdsByTechnique[rule.techniqueId]) {
+                        findingIdsByTechnique[rule.techniqueId] = [];
+                    }
+                    if (!findingIdsByTechnique[rule.techniqueId].includes(f.id)) {
+                        findingIdsByTechnique[rule.techniqueId].push(f.id);
+                    }
+                    if (!assetIdsByTechnique[rule.techniqueId]) {
+                        assetIdsByTechnique[rule.techniqueId] = [];
+                    }
+                    if (!assetIdsByTechnique[rule.techniqueId].includes(f.assetId)) {
+                        assetIdsByTechnique[rule.techniqueId].push(f.assetId);
+                    }
                 }
-                findingIdsByTechnique[t] = fids;
-                // Asset id
-                const aids = assetIdsByTechnique[t] ?? [];
-                if (!aids.includes(path.assetId))
-                    aids.push(path.assetId);
-                assetIdsByTechnique[t] = aids;
             }
         }
-        // Summary-level technique ids (includes techniques from findings even
-        // when they don't appear on validated paths)
-        const allTechniqueIds = [
-            ...result.summary.mitreTechniques,
-            ...result.validatedPaths.flatMap((p) => p.mitreTags ?? [])
-        ];
-        // De-duplicate preserving insertion order
-        const uniqueIds = [...new Set(allTechniqueIds.map((t) => t.trim().toUpperCase()))].filter(Boolean);
-        return this.mapTechniques({
+        const uniqueIds = [...detectedTechniqueIds];
+        const mapResult = this.mapTechniques({
             techniqueIds: uniqueIds,
             findingIdsByTechnique,
             assetIdsByTechnique
         });
+        // Populate extra response properties on technique elements
+        for (const tech of mapResult.techniques) {
+            const fids = tech.findingIds ?? [];
+            const relatedFindingTitle = findings.find(f => fids.includes(f.id))?.title ?? 'N/A';
+            tech.id = tech.techniqueId;
+            tech.name = tech.techniqueName;
+            tech.relatedFinding = relatedFindingTitle;
+        }
+        return mapResult;
     }
     /**
      * Look up a single technique id and return its entry.
@@ -268,7 +307,8 @@ let MitreMapperService = class MitreMapperService {
     }
 };
 MitreMapperService = __decorate([
-    Injectable()
+    Injectable({ deps: [AdStrikeDataService] }),
+    __metadata("design:paramtypes", [AdStrikeDataService])
 ], MitreMapperService);
 export { MitreMapperService };
 //# sourceMappingURL=mitre-mapper.service.js.map

@@ -1,5 +1,6 @@
 import { AdStrikeDataService } from '../assess/adstrike-data.service.js';
 import type { AttackGraph, AttackGraphEdge, AttackGraphNode, AttackGraphPath, BuildAttackGraphOptions, CriticalAssetResult, CriticalRelationshipResult, PathQueryOptions } from './attack-graph.types.js';
+import { LdapService } from '../ldap/ldap.service.js';
 /**
  * Attack Graph Engine — Step 4.
  *
@@ -9,8 +10,9 @@ import type { AttackGraph, AttackGraphEdge, AttackGraphNode, AttackGraphPath, Bu
  */
 export declare class AttackGraphService {
     private readonly dataService;
+    private readonly ldapService;
     private graph;
-    constructor(dataService: AdStrikeDataService);
+    constructor(dataService: AdStrikeDataService, ldapService: LdapService);
     /** Returns a deep-enough snapshot of the current graph (no mutation of internals). */
     getGraph(): AttackGraph;
     /** Replace the in-memory graph (used by later build steps / tests). */
@@ -30,7 +32,7 @@ export declare class AttackGraphService {
      * Then runs identifyCriticalAssets / identifyCriticalRelationships when enabled.
      * Does not invoke MCP tool handlers.
      */
-    buildGraph(options?: BuildAttackGraphOptions): AttackGraph;
+    buildGraph(options?: BuildAttackGraphOptions): Promise<AttackGraph>;
     /**
      * Weighted shortest escalation path from source → target (Dijkstra).
      * Edge weight defaults to 1; lower weight = easier for an attacker.

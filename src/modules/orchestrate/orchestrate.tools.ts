@@ -70,14 +70,19 @@ export class OrchestrateTools {
       ctx
     );
 
-    // 2. Validate attack paths for discovered assets that have paths (reuse validate-path)
-    const candidateIds = this.dataService
-      .getAttackPathAssetIds()
-      .filter((id) => discovery.assets.some((a) => a.id === id));
+    // 2. Validate attack paths for assets discovered in this assessment only
+    // Uses real asset IDs from discovery — never hardcoded values
+    const discoveredAssetIds = discovery.assets.map((a) => a.id);
     const validatedPaths: Array<Record<string, unknown>> = [];
-    for (const assetId of candidateIds) {
-      const pathResult = await this.assessTools.validatePath({ assetId }, ctx);
-      validatedPaths.push(pathResult as Record<string, unknown>);
+    for (const assetId of discoveredAssetIds) {
+      const pathResult = await this.assessTools.validatePath(
+        { assetId, assessmentId: input.assessmentId },
+        ctx
+      );
+      // Only include assets that have an actual path result (exploitable or not)
+      if (pathResult && typeof (pathResult as any).exploitable !== 'undefined') {
+        validatedPaths.push(pathResult as Record<string, unknown>);
+      }
     }
     const exploitablePaths = validatedPaths.filter((p) => p.exploitable === true);
 
@@ -293,7 +298,10 @@ export class OrchestrateTools {
           title: f.title,
           severity: f.severity,
           cvss: f.cvss,
-          assetId: f.assetId
+          assetId: f.assetId,
+          hostname: this.dataService.getAsset(f.assetId)?.hostname ?? f.assetId,
+          affectedObject: (f as any).affectedObject,
+          mitreTechnique: (f as any).mitreTechnique
         })),
       attackNarrative: chain.found
         ? chain.summary
@@ -328,14 +336,18 @@ export class OrchestrateTools {
       attackGraph,
       mitreMapping,
       findings: findings.map((f) => ({
-        id: f.id,
-        assetId: f.assetId,
-        title: f.title,
-        severity: f.severity,
-        cvss: f.cvss,
-        mitreTags: f.mitreTags,
-        description: f.description
-      })),
+          id: f.id,
+          assetId: f.assetId,
+          title: f.title,
+          severity: f.severity,
+          cvss: f.cvss,
+          mitreTags: f.mitreTags,
+          description: f.description,
+          affectedObject: (f as any).affectedObject,
+          mitreTechnique: (f as any).mitreTechnique,
+          remediation: (f as any).remediation,
+          hostname: this.dataService.getAsset(f.assetId)?.hostname ?? f.assetId
+        })),
       remediationPlans
     };
 
